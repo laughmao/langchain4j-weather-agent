@@ -59,13 +59,12 @@ public interface WeatherAgentService {
             """)
     String queryWeather(String question);
 
+
+
     /**
      * 带记忆的天气查询
      * 
-     * 这个方法演示了 LangChain4j 的会话记忆功能
-     * 通过注入 ChatMemory（需要在配置类中配置），
-     * Agent 可以记住之前的对话上下文
-     * 
+     *
      * @param question 用户的天气查询问题
      * @return AI 的回答
      */

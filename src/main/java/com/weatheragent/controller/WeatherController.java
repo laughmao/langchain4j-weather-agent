@@ -1,5 +1,6 @@
 package com.weatheragent.controller;
 
+import com.weatheragent.dto.WebDTO;
 import com.weatheragent.service.WeatherAgentService;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -62,19 +63,19 @@ public class WeatherController {
      * @return 查询结果
      */
     @PostMapping("/query")
-    public ResponseEntity<QueryResponse> queryWeather(@RequestBody QueryRequest request) {
+    public ResponseEntity<WebDTO.QueryResponse> queryWeather(@RequestBody WebDTO.QueryRequest request) {
         log.info("📥 收到查询请求: {}", request.getQuestion());
         
         try {
             String answer = weatherAgentService.queryWeather(request.getQuestion());
             log.info("📤 返回查询结果");
             
-            return ResponseEntity.ok(new QueryResponse(answer, request.getQuestion()));
+            return ResponseEntity.ok(new WebDTO.QueryResponse(answer, request.getQuestion()));
             
         } catch (Exception e) {
             log.error("❌ 查询时出错", e);
             return ResponseEntity.internalServerError()
-                    .body(new QueryResponse("❌ 查询失败: " + e.getMessage(), request.getQuestion()));
+                    .body(new WebDTO.QueryResponse("❌ 查询失败: " + e.getMessage(), request.getQuestion()));
         }
     }
 
@@ -87,8 +88,8 @@ public class WeatherController {
      * @return 查询结果
      */
     @GetMapping("/query")
-    public ResponseEntity<QueryResponse> queryWeatherSimple(@RequestParam String question) {
-        return queryWeather(new QueryRequest(question));
+    public ResponseEntity<WebDTO.QueryResponse> queryWeatherSimple(@RequestParam String question) {
+        return queryWeather(new WebDTO.QueryRequest(question));
     }
 
     /**
@@ -103,54 +104,21 @@ public class WeatherController {
      * @return AI 回复
      */
     @PostMapping("/chat")
-    public ResponseEntity<QueryResponse> chat(@RequestBody ChatRequest request) {
+    public ResponseEntity<WebDTO.QueryResponse> chat(@RequestBody WebDTO.ChatRequest request) {
         log.info("💬 收到聊天消息: {}", request.getMessage());
         
         try {
             // 注意：这里使用 queryWeatherWithMemory 方法
-            // 需要在配置中正确注入 ChatMemory
             String answer = weatherAgentService.queryWeather(request.getMessage());
             
-            return ResponseEntity.ok(new QueryResponse(answer, request.getMessage()));
+            return ResponseEntity.ok(new WebDTO.QueryResponse(answer, request.getMessage()));
             
         } catch (Exception e) {
             log.error("❌ 聊天时出错", e);
             return ResponseEntity.internalServerError()
-                    .body(new QueryResponse("❌ 聊天失败: " + e.getMessage(), request.getMessage()));
+                    .body(new WebDTO.QueryResponse("❌ 聊天失败: " + e.getMessage(), request.getMessage()));
         }
     }
 
-    // ========== 请求/响应模型 ==========
 
-    /**
-     * 查询请求
-     */
-    @Data
-    public static class QueryRequest {
-        private String question;
-        
-        public QueryRequest() {}
-        
-        public QueryRequest(String question) {
-            this.question = question;
-        }
-    }
-
-    /**
-     * 聊天请求
-     */
-    @Data
-    public static class ChatRequest {
-        private String message;
-    }
-
-    /**
-     * 查询响应
-     */
-    @Data
-    @RequiredArgsConstructor
-    public static class QueryResponse {
-        private final String answer;
-        private final String question;
-    }
 }
