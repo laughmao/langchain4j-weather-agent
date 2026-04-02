@@ -1,6 +1,8 @@
 package com.weatheragent.config;
 
 import com.weatheragent.service.WeatherTool;
+import dev.langchain4j.memory.ChatMemory;
+import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatLanguageModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,5 +52,10 @@ public class LangChainConfig {
     @Bean
     public WeatherTool weatherTool() {
         return new WeatherTool();
+    }
+
+    @Bean
+    public MessageWindowChatMemory chatMemory() {
+        return MessageWindowChatMemory.withMaxMessages(10);
     }
 }
